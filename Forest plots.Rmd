@@ -188,6 +188,83 @@ forestplot(
 dev.off()  
 ```
 
+## 1.3.  Plot 3
+```{r}
+forest_data <- tibble(
+  exposure = c(
+    "Primary analysis",
+    "  Any maternal antibiotic use",
+    "Trimester-specific analyses",
+    "  First trimester only",
+    "  Second trimester only",
+    "  Early third trimester only",
+    "  Late third trimester only",
+    "Stratified analyses",
+    "  GBS risk factors (-)",
+    "  GBS risk factors (+)"
+  ),
+  mean  = c(NA, 1.29, NA, 1.11, 1.28, 2.06, 1.48, NA, 1.34, 0.91),
+  lower = c(NA, 1.10, NA, 0.83, 0.99, 1.29, 1.10, NA, 1.12, 0.66),
+  upper = c(NA, 1.50, NA, 1.48, 1.66, 3.31, 1.99, NA, 1.60, 1.24),
+  aOR_label = c(NA,
+                "1.29 (1.10 – 1.50)",
+                NA,
+                "1.11 (0.83 – 1.48)",
+                "1.28 (0.99 – 1.66)",
+                "2.06 (1.29 – 3.31)",
+                "1.48 (1.10 – 1.99)",
+                NA,
+                "1.34 (1.12 – 1.60)",
+                "0.91 (0.66 – 1.24)"),
+  is_summary = c(TRUE, FALSE, TRUE, FALSE, FALSE, FALSE, FALSE, TRUE, FALSE, FALSE)
+)
+
+# 2️⃣ Create table text
+tabletext <- rbind(
+  c("Exposure status", " ", "aOR (95% CI)"),
+  cbind(forest_data$exposure, " ", forest_data$aOR_label)
+)
+
+# 3️⃣ Horizontal lines (after header row)
+h_lines <- list("2" = gpar(lty = 2, col = "grey"))
+
+# 4️⃣ Compute PDF height dynamically
+n_rows <- nrow(forest_data) + 1   # +1 for header
+row_height_in <- 0.6 * 0.39       # approx 0.6 cm per row
+pdf_height <- n_rows * row_height_in + 1
+
+# 5️⃣ Export forest plot
+pdf("Figure1.pdf", width = 8, height = pdf_height, onefile = FALSE)
+
+forestplot(
+  labeltext = tabletext,
+  mean  = c(NA, forest_data$mean),
+  lower = c(NA, forest_data$lower),
+  upper = c(NA, forest_data$upper),
+  is.summary = c(TRUE, forest_data$is_summary),
+  zero = 1,
+  xlog = TRUE,
+  xlab = "aOR (95% CI)",
+  boxsize = 0.3,
+  lineheight = unit(0.6, "cm"),
+  xticks = c(0.5, 1, 1.5, 2.0, 3.0),
+  clip = c(0.5, 3.0),
+  graph.pos = 2,
+  graphwidth = unit(50, "mm"),
+  colgap = unit(2, "mm"),
+  col = fpColors(box = "#1f77b4", line = "#1f77b4", summary = "black"),
+  txt_gp = fpTxtGp(
+    label = gpar(fontsize = 12),
+    ticks = gpar(fontsize = 13),
+    xlab = gpar(fontsize = 14)
+  ),
+  align = c("l", "c", "c"),
+  hrzl_lines = h_lines
+)
+
+dev.off()
+```
+
 # 2. Using `forest()` function
 Prepare data (Odds ratio scale)
 ```{r}
